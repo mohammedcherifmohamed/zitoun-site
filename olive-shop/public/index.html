@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكسّر الزيتون الخشبي</title>
+<meta name="description" content="مكسّر زيتون خشبي مصنوع يدويا. توصيل سريع لكل الولايات والدفع عند الاستلام.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#eef0e4;--ink:#2a2418;--muted:#6a6452;--olive:#55672a;--wood:#c68a4c;--line:#d3d6c2;--card:#fbfbf5;--font:'Tajawal',system-ui,'Segoe UI',Tahoma,sans-serif}
+  *{box-sizing:border-box;margin:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.7;padding-bottom:84px}
+  .bar{background:var(--ink);color:#fff;text-align:center;padding:10px 16px;font-weight:500;font-size:.95rem}
+  .wrap{max-width:560px;margin:auto;padding:20px 18px}
+  .gallery img.main{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line);display:block}
+  .thumbs{display:flex;gap:8px;margin-top:8px}
+  .thumbs img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:2px solid transparent;cursor:pointer}
+  .thumbs img.on{border-color:var(--olive)}
+  h1{font-size:2rem;font-weight:800;line-height:1.25;margin:20px 0 6px}
+  .price{font-size:1.7rem;font-weight:800;color:var(--olive);padding-bottom:16px;border-bottom:1px solid var(--line)}
+  .old{color:var(--muted);text-decoration:line-through;font-size:1.05rem;font-weight:400;margin-inline-start:10px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:20px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+  .row b{font-weight:700}
+  .opts{display:flex;gap:8px;flex-wrap:wrap}
+  .opts button{padding:9px 16px;border:1.5px solid var(--ink);background:none;border-radius:6px;font:600 1rem var(--font);cursor:pointer}
+  .opts button.on{background:var(--wood);border-color:var(--wood);color:#fff}
+  .qty{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px}
+  .qty button{width:42px;height:42px;border:0;background:none;font-size:1.3rem;cursor:pointer;font-family:var(--font)}
+  .qty output{min-width:38px;display:grid;place-items:center;font-weight:700}
+  h2{font-size:1.25rem;font-weight:800;margin-bottom:14px}
+  label{display:block;font-weight:500;font-size:.95rem;margin-bottom:4px}
+  input,select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font:1rem var(--font);color:var(--ink);margin-bottom:14px}
+  input:focus,select:focus{outline:none;border-color:var(--olive)}
+  .err{color:#b3261e;font-size:.9rem;margin:-8px 0 12px;display:none}
+  .hint{color:var(--muted);font-size:.88rem;margin-bottom:14px}
+  .total{display:flex;justify-content:space-between;font-weight:700;padding:12px 0;border-top:1px solid var(--line);margin-bottom:12px}
+  .cta{display:block;width:100%;padding:16px;border:0;border-radius:8px;background:var(--wood);color:#fff;font:800 1.15rem var(--font);text-align:center;text-decoration:none;cursor:pointer}
+  .cta:hover{background:#b27a40}
+  .cta:disabled{opacity:.65;cursor:not-allowed}
+  .cta:focus-visible,.opts button:focus-visible,.qty button:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
+  .ok{display:none;text-align:center}
+  .ok h2{color:var(--olive)}
+  .ok .cta{margin-top:14px;background:var(--olive)}
+  .about p{color:var(--muted);margin-bottom:10px}
+  .feat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  .feat div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .feat b{display:block;margin-bottom:2px}
+  .feat span{color:var(--muted);font-size:.92rem}
+  .offers{background:var(--ink);color:#fff;border-radius:12px;padding:22px;margin-top:20px}
+  .offers h2{color:#fff}
+  .offers .r{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #ffffff30;font-weight:600}
+  .offers .r span:last-child{color:var(--wood);font-weight:800}
+  .trust{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;text-align:center}
+  .trust div{padding:14px 8px;border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:.95rem}
+  #reviews{display:none}
+  #reviews blockquote{background:var(--card);border-inline-start:4px solid var(--olive);padding:12px 16px;margin-bottom:10px;border-radius:6px}
+  #reviews cite{display:block;color:var(--muted);font-size:.88rem;margin-top:4px;font-style:normal}
+  .sticky{position:fixed;inset:auto 0 0 0;background:#fffffff2;border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));z-index:10}
+  .sticky .cta{max-width:524px;margin:auto}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="bar">الشحن سريع والدفع عند الاستلام</div>
+
+<div class="wrap">
+  <div class="gallery">
+    <img class="main" id="mainImg" alt="مكسّر الزيتون الخشبي">
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+
+  <h1 id="title"></h1>
+  <p class="price"><span id="price"></span><span class="old" id="old"></span></p>
+
+  <div class="box" id="orderBox">
+    <div class="row"><b>الخيار</b><div class="opts" id="opts"></div></div>
+    <div class="row"><b>الكمية</b>
+      <div class="qty">
+        <button type="button" id="minus" aria-label="إنقاص">−</button>
+        <output id="qty" aria-live="polite">1</output>
+        <button type="button" id="plus" aria-label="زيادة">+</button>
+      </div>
+    </div>
+
+    <form id="form" novalidate>
+      <h2>لطلب المنتج، يرجى إدخال التفاصيل:</h2>
+      <label for="name">الاسم الكامل</label>
+      <input id="name" autocomplete="name" required>
+      <label for="phone">رقم الهاتف</label>
+      <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="05XXXXXXXX" required>
+      <p class="err" id="phoneErr">أدخل رقم هاتف جزائري صحيح (10 أرقام).</p>
+      <label for="wilaya">الولاية</label>
+      <select id="wilaya" required><option value="">اختر الولاية</option></select>
+      <div id="stopdeskWrap" style="display:none">
+        <label for="stopdesk">مكتب التوصيل (Stop Desk)</label>
+        <select id="stopdesk"><option value="">توصيل للمنزل (حسب الولاية)</option></select>
+      </div>
+      <label for="commune">البلدية</label>
+      <input id="commune" required>
+      <p class="hint">سنحسب رسوم الشحن بعد إدخال تفاصيل الشحن الخاصة بك.</p>
+      <div class="total"><span>المجموع</span><span id="total"></span></div>
+      <button class="cta" id="submitBtn" type="submit">اشتري الآن - الدفع عند التسليم</button>
+    </form>
+
+    <div class="ok" id="ok" role="status">
+      <h2>تم استلام طلبك</h2>
+      <p>سنتصل بك قريبا لتأكيد الطلب والتوصيل.</p>
+      <a class="cta" id="wa" href="#" style="display:none">أكّد طلبك عبر واتساب</a>
+    </div>
+  </div>
+
+  <section class="about" style="margin-top:28px">
+    <h2>مكسّر الزيتون الخشبي</h2>
+    <p id="lead"></p>
+    <div class="feat" id="feat"></div>
+  </section>
+
+  <section class="offers">
+    <h2>عروض مميزة</h2>
+    <div id="offerRows"></div>
+    <p style="margin-top:12px;font-size:.9rem;opacity:.85">التوصيل لجميع الولايات.</p>
+  </section>
+
+  <section style="margin-top:28px">
+    <h2>لماذا تشتري منا؟</h2>
+    <div class="trust">
+      <div>توصيل سريع</div><div>الدفع عند الاستلام</div>
+      <div>خدمة عملاء</div><div>جودة مضمونة</div>
+    </div>
+  </section>
+
+  <section id="reviews" style="margin-top:28px"><h2>آراء زبائننا</h2><div id="reviewList"></div></section>
+</div>
+
+<footer>© 2026 جميع الحقوق محفوظة</footer>
+<div class="sticky"><a class="cta" href="#orderBox">اشتري الآن</a></div>
+
+<script>
+/* ===== عدّل هذا القسم ===== */
+const CONFIG = {
+  title: "مكسّر الزيتون الخشبي",
+  lead: "شقّ حبات الزيتون في ثوانٍ، بدون تعب وبدون جروح. مصنوع يدويا من خشب متين ومناسب لكل البيوت.",
+  images: ["product-1.jpg"],             // أضف صور أخرى هنا بعد رفعها في نفس المجلد
+  options: [                              // الخيارات والأسعار بالدينار
+    { label: "قطعة واحدة", price: 2500, old: 3000 },
+    { label: "قطعتان",     price: 4500, old: 6000 }
+  ],
+  features: [
+    ["وفّر وقتك", "تشقّ عدة حبات في ضغطة واحدة."],
+    ["بدون جروح", "يداك بعيدتان عن السكين."],
+    ["خشب متين", "مصنوع يدويا ليدوم سنوات."],
+    ["سهل التنظيف", "يُغسل بالماء ويجف بسرعة."]
+  ],
+  whatsapp: "",   // رقمك بالصيغة الدولية بدون +، مثال: 213550123456
+  sheetUrl: "/api/orders",
+  reviews: []     // أضف آراء حقيقية: [{ text: "...", name: "..." }]
+};
+/* ========================= */
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US") + " دج";
+const WILAYAS = ["أدرار","الشلف","الأغواط","أم البواقي","باتنة","بجاية","بسكرة","بشار","البليدة","البويرة","تمنراست","تبسة","تلمسان","تيارت","تيزي وزو","الجزائر","الجلفة","جيجل","سطيف","سعيدة","سكيكدة","سيدي بلعباس","عنابة","قالمة","قسنطينة","المدية","مستغانم","المسيلة","معسكر","ورقلة","وهران","البيض","إليزي","برج بوعريريج","بومرداس","الطارف","تندوف","تيسمسيلت","الوادي","خنشلة","سوق أهراس","تيبازة","ميلة","عين الدفلى","النعامة","عين تموشنت","غرداية","غليزان","تيميمون","برج باجي مختار","أولاد جلال","بني عباس","عين صالح","عين قزام","تقرت","جانت","المغير","المنيعة"];
+let opt = 0, qty = 1;
+
+$("title").textContent = CONFIG.title;
+$("lead").textContent = CONFIG.lead;
+document.title = CONFIG.title;
+
+/* gallery */
+const main = $("mainImg");
+main.src = CONFIG.images[0];
+if (CONFIG.images.length > 1) CONFIG.images.forEach((src, i) => {
+  const t = document.createElement("img");
+  t.src = src; t.alt = ""; if (!i) t.className = "on";
+  t.onclick = () => { main.src = src; [...$("thumbs").children].forEach(c => c.classList.remove("on")); t.classList.add("on"); };
+  $("thumbs").append(t);
+});
+
+/* options */
+CONFIG.options.forEach((o, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = o.label; if (!i) b.className = "on";
+  b.onclick = () => { opt = i; [...$("opts").children].forEach(c => c.classList.remove("on")); b.classList.add("on"); render(); };
+  $("opts").append(b);
+  const r = document.createElement("div");
+  r.className = "r"; r.innerHTML = "<span></span><span></span>";
+  r.children[0].textContent = o.label; r.children[1].textContent = fmt(o.price);
+  $("offerRows").append(r);
+});
+
+/* features */
+CONFIG.features.forEach(([h, p]) => {
+  const d = document.createElement("div");
+  d.innerHTML = "<b></b><span></span>";
+  d.children[0].textContent = h; d.children[1].textContent = p;
+  $("feat").append(d);
+});
+
+/* wilayas */
+WILAYAS.forEach((w, i) => {
+  const o = document.createElement("option");
+  o.value = w; o.textContent = String(i + 1).padStart(2, "0") + " - " + w;
+  $("wilaya").append(o);
+});
+
+/* reviews (only shown if you add real ones) */
+if (CONFIG.reviews.length) {
+  $("reviews").style.display = "block";
+  CONFIG.reviews.forEach(r => {
+    const q = document.createElement("blockquote");
+    q.innerHTML = "<p></p><cite></cite>";
+    q.children[0].textContent = r.text; q.children[1].textContent = r.name;
+    $("reviewList").append(q);
+  });
+}
+
+let STOPDESKS = [];
+fetch("/api/stopdesks").then(r => r.ok ? r.json() : []).then(d => { STOPDESKS = d; updateStopdesks(); }).catch(() => {});
+
+function getDeliveryFee() {
+  const sel = $("stopdesk");
+  if (!sel || !sel.value) return 0;
+  const sd = STOPDESKS.find(s => String(s.id) === sel.value);
+  return sd ? Number(sd.price) || 0 : 0;
+}
+
+function updateStopdesks() {
+  const w = $("wilaya").value;
+  const list = STOPDESKS.filter(s => s.wilaya === w);
+  const wrap = $("stopdeskWrap"), sel = $("stopdesk");
+  sel.innerHTML = '<option value="">توصيل للمنزل (حسب الولاية)</option>';
+  if (list.length) {
+    list.forEach(s => {
+      const optEl = document.createElement("option");
+      optEl.value = s.id;
+      optEl.textContent = `${s.office_name} — ${s.address} (${fmt(s.price)})`;
+      sel.append(optEl);
+    });
+    wrap.style.display = "block";
+  } else {
+    wrap.style.display = "none";
+  }
+  render();
+}
+$("wilaya").addEventListener("change", updateStopdesks);
+$("stopdesk").addEventListener("change", render);
+
+function render(){
+  const o = CONFIG.options[opt];
+  $("price").textContent = fmt(o.price);
+  $("old").textContent = o.old ? fmt(o.old) : "";
+  $("qty").textContent = qty;
+  $("total").textContent = fmt(o.price * qty + getDeliveryFee());
+}
+$("minus").onclick = () => { qty = Math.max(1, qty - 1); render(); };
+$("plus").onclick  = () => { qty = Math.min(20, qty + 1); render(); };
+render();
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("submitBtn");
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const origText = btn.textContent;
+  btn.textContent = "جاري إرسال الطلب...";
+  const name = $("name").value.trim(), phone = $("phone").value.replace(/\s/g, ""),
+        wilaya = $("wilaya").value, commune = $("commune").value.trim();
+  const okPhone = /^0[567]\d{8}$/.test(phone);
+  $("phoneErr").style.display = okPhone ? "none" : "block";
+  if (!name || !wilaya || !commune || !okPhone) {
+    btn.disabled = false;
+    btn.textContent = origText;
+    (!okPhone ? $("phone") : $("form").querySelector(":invalid, [required]")).focus();
+    return;
+  }
+
+  const o = CONFIG.options[opt];
+  const deliveryFee = getDeliveryFee();
+  const sd = STOPDESKS.find(s => String(s.id) === $("stopdesk").value);
+  const order = { date: new Date().toISOString(), name, phone, wilaya,
+                  commune: sd ? `${commune} (StopDesk: ${sd.office_name})` : commune,
+                  option: o.label, qty, total: o.price * qty + deliveryFee };
+  if (CONFIG.sheetUrl) {
+    try { await fetch(CONFIG.sheetUrl, { method: "POST", body: JSON.stringify(order) }); } catch (_) {}
+  }
+  let waUrl = "";
+  if (CONFIG.whatsapp) {
+    const msg = `طلب جديد\nالمنتج: ${CONFIG.title} (${o.label}) × ${qty}\nالمجموع: ${fmt(order.total)}\nالاسم: ${name}\nالهاتف: ${phone}\nالولاية: ${wilaya}\nالبلدية: ${commune}`;
+    waUrl = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
+  }
+  try {
+    sessionStorage.setItem("lastOrder", JSON.stringify({ ...order, waUrl }));
+  } catch (_) {}
+  window.location.href = "/thank-you";
+});
+</script>
+</body>
+</html>

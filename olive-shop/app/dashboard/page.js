@@ -29,6 +29,15 @@ async function setStatus(formData) {
   revalidatePath("/dashboard");
 }
 
+async function deleteOrder(formData) {
+  "use server";
+  if (!(await isAuthorized())) return;
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id)) return;
+  await sql`DELETE FROM orders WHERE id = ${id}`;
+  revalidatePath("/dashboard");
+}
+
 const css = `
 body{font-family:system-ui,sans-serif;background:#f4f5f0;color:#222;margin:0;padding:24px}
 h1{margin:0 0 16px}
@@ -88,13 +97,19 @@ export default async function Dashboard() {
                 <td>{o.option} × {o.qty}</td>
                 <td>{o.total.toLocaleString("en-US")} DZD</td>
                 <td>
-                  <form action={setStatus}>
-                    <input type="hidden" name="id" value={o.id} />
-                    <select name="status" defaultValue={o.status}>
-                      {STATUSES.map((s) => <option key={s}>{s}</option>)}
-                    </select>
-                    <button>Save</button>
-                  </form>
+                  <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                    <form action={setStatus}>
+                      <input type="hidden" name="id" value={o.id} />
+                      <select name="status" defaultValue={o.status}>
+                        {STATUSES.map((s) => <option key={s}>{s}</option>)}
+                      </select>
+                      <button>Save</button>
+                    </form>
+                    <form action={deleteOrder}>
+                      <input type="hidden" name="id" value={o.id} />
+                      <button type="submit" style={{ color: "#b3261e", cursor: "pointer" }}>Delete</button>
+                    </form>
+                  </div>
                 </td>
               </tr>
             ))}

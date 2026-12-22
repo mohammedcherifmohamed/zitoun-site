@@ -145,16 +145,17 @@
 const CONFIG = {
   title: "مكسّر الزيتون الخشبي",
   lead: "شقّ حبات الزيتون في ثوانٍ، بدون تعب وبدون جروح. مصنوع يدويا من خشب متين ومناسب لكل البيوت.",
-  images: ["product-1.jpg"],             // أضف صور أخرى هنا بعد رفعها في نفس المجلد
+  images: ["product_image1.jpg", "product_image2.jpg"],             // أضف صور أخرى هنا بعد رفعها في نفس المجلد
   options: [                              // الخيارات والأسعار بالدينار
-    { label: "قطعة واحدة", price: 2500, old: 3000 },
-    { label: "قطعتان",     price: 4500, old: 6000 }
+    { label: "قطعة واحدة", price: 2900, old: 3000 },
+    { label: "قطعتان",     price: 5600, old: 6000 }
   ],
   features: [
     ["وفّر وقتك", "تشقّ عدة حبات في ضغطة واحدة."],
     ["بدون جروح", "يداك بعيدتان عن السكين."],
     ["خشب متين", "مصنوع يدويا ليدوم سنوات."],
-    ["سهل التنظيف", "يُغسل بالماء ويجف بسرعة."]
+    ["سهل التنظيف", "يُغسل بالماء ويجف بسرعة."],
+    ["ضمان شهر", "عندك شهر تاع ضمان."]
   ],
   whatsapp: "",   // رقمك بالصيغة الدولية بدون +، مثال: 213550123456
   sheetUrl: "/api/orders",
@@ -250,12 +251,17 @@ function updateStopdesks() {
 $("wilaya").addEventListener("change", updateStopdesks);
 $("stopdesk").addEventListener("change", render);
 
+function getUnitPrice(o, q) {
+  return Math.max(1000, o.price - (q - 1) * 100);
+}
+
 function render(){
   const o = CONFIG.options[opt];
-  $("price").textContent = fmt(o.price);
+  const unitPrice = getUnitPrice(o, qty);
+  $("price").textContent = fmt(unitPrice);
   $("old").textContent = o.old ? fmt(o.old) : "";
   $("qty").textContent = qty;
-  $("total").textContent = fmt(o.price * qty + getDeliveryFee());
+  $("total").textContent = fmt(unitPrice * qty + getDeliveryFee());
 }
 $("minus").onclick = () => { qty = Math.max(1, qty - 1); render(); };
 $("plus").onclick  = () => { qty = Math.min(20, qty + 1); render(); };
@@ -280,11 +286,12 @@ $("form").addEventListener("submit", async e => {
   }
 
   const o = CONFIG.options[opt];
+  const unitPrice = getUnitPrice(o, qty);
   const deliveryFee = getDeliveryFee();
   const sd = STOPDESKS.find(s => String(s.id) === $("stopdesk").value);
   const order = { date: new Date().toISOString(), name, phone, wilaya,
                   commune: sd ? `${commune} (StopDesk: ${sd.office_name})` : commune,
-                  option: o.label, qty, total: o.price * qty + deliveryFee };
+                  option: o.label, qty, total: unitPrice * qty + deliveryFee };
   if (CONFIG.sheetUrl) {
     try { await fetch(CONFIG.sheetUrl, { method: "POST", body: JSON.stringify(order) }); } catch (_) {}
   }

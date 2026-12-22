@@ -103,6 +103,7 @@
       <label for="commune">البلدية</label>
       <input id="commune" required>
       <p class="hint">سنحسب رسوم الشحن بعد إدخال تفاصيل الشحن الخاصة بك.</p>
+      <div class="total" id="deliveryRow" style="display:none;font-size:.95rem;border-top:0;padding-top:0;margin-top:8px"><span>التوصيل</span><span id="deliveryFee"></span></div>
       <div class="total"><span>المجموع</span><span id="total"></span></div>
       <button class="cta" id="submitBtn" type="submit">اشتري الآن - الدفع عند التسليم</button>
     </form>
@@ -147,8 +148,8 @@ const CONFIG = {
   lead: "شقّ حبات الزيتون في ثوانٍ، بدون تعب وبدون جروح. مصنوع يدويا من خشب متين ومناسب لكل البيوت.",
   images: ["product_image1.jpg", "product_image2.jpg"],             // أضف صور أخرى هنا بعد رفعها في نفس المجلد
   options: [                              // الخيارات والأسعار بالدينار
-    { label: "قطعة واحدة", price: 2900, old: 3000 },
-    { label: "قطعتان",     price: 5600, old: 6000 }
+    { label: "قطعة واحدة", price: 2900 },
+    { label: "قطعتان",     price: 5700 }
   ],
   features: [
     ["وفّر وقتك", "تشقّ عدة حبات في ضغطة واحدة."],
@@ -251,20 +252,35 @@ function updateStopdesks() {
 $("wilaya").addEventListener("change", updateStopdesks);
 $("stopdesk").addEventListener("change", render);
 
-function getUnitPrice(o, q) {
-  return Math.max(1000, o.price - (q - 1) * 100);
+function getSubtotal(o, q) {
+  if (o.price === 2900) {
+    return Math.max(1000 * q, 2900 * q - (q - 1) * 100);
+  }
+  return o.price * q;
 }
 
 function render(){
   const o = CONFIG.options[opt];
-  const unitPrice = getUnitPrice(o, qty);
-  $("price").textContent = fmt(unitPrice);
+  const subtotal = getSubtotal(o, qty);
+  const fee = getDeliveryFee();
+  $("price").textContent = fmt(subtotal);
   $("old").textContent = o.old ? fmt(o.old) : "";
   $("qty").textContent = qty;
-  $("total").textContent = fmt(unitPrice * qty + getDeliveryFee());
+  $("deliveryRow").style.display = fee > 0 ? "flex" : "none";
+  $("deliveryFee").textContent = fee > 0 ? fmt(fee) : "";
+  $("total").textContent = fmt(subtotal + fee);
 }
 $("minus").onclick = () => { qty = Math.max(1, qty - 1); render(); };
-$("plus").onclick  = () => { qty = Math.min(20, qty + 1); render(); };
+$("plus").onclick  = () => {
+  if (opt === 1) {
+    opt = 0;
+    [...$("opts").children].forEach((c, i) => c.classList.toggle("on", i === 0));
+    qty = Math.min(20, qty * 2 + 1);
+  } else {
+    qty = Math.min(20, qty + 1);
+  }
+  render();
+};
 render();
 
 $("form").addEventListener("submit", async e => {
@@ -286,12 +302,12 @@ $("form").addEventListener("submit", async e => {
   }
 
   const o = CONFIG.options[opt];
-  const unitPrice = getUnitPrice(o, qty);
+  const subtotal = getSubtotal(o, qty);
   const deliveryFee = getDeliveryFee();
   const sd = STOPDESKS.find(s => String(s.id) === $("stopdesk").value);
   const order = { date: new Date().toISOString(), name, phone, wilaya,
                   commune: sd ? `${commune} (StopDesk: ${sd.office_name})` : commune,
-                  option: o.label, qty, total: unitPrice * qty + deliveryFee };
+                  option: o.label, qty, total: subtotal + deliveryFee };
   if (CONFIG.sheetUrl) {
     try { await fetch(CONFIG.sheetUrl, { method: "POST", body: JSON.stringify(order) }); } catch (_) {}
   }

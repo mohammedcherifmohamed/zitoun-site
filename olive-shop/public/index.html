@@ -142,7 +142,7 @@
 const CONFIG = {
   title: "مكسّر الزيتون الخشبي",
   lead: "شقّ حبات الزيتون في ثوانٍ، بدون تعب وبدون جروح. مصنوع يدويا من خشب متين ومناسب لكل البيوت.",
-  images: ["image-1.jpg", "image-2.jpg", "image-3.jpg", "image-4.jpg"],             // أضف صور أخرى هنا بعد رفعها في نفس المجلد
+  images: ["image-1.jpg", "image-2.jpg", "image-3.jpg"],             // أضف صور أخرى هنا بعد رفعها في نفس المجلد
   options: [                              // الخيارات والأسعار بالدينار
     { label: "قطعة واحدة", price: 2900 },
     { label: "قطعتان",     price: 5400 }
@@ -155,6 +155,7 @@ const CONFIG = {
     ["سهل التنظيف", "يُغسل بالماء ويجف بسرعة."]
   ],
   whatsapp: "",   // رقمك بالصيغة الدولية بدون +، مثال: 213550123456
+  homeDeliveryFee: 600,
   sheetUrl: "/api/orders",
   reviews: []     // أضف آراء حقيقية: [{ text: "...", name: "..." }]
 };
@@ -220,17 +221,18 @@ let STOPDESKS = [];
 fetch("/api/stopdesks").then(r => r.ok ? r.json() : []).then(d => { STOPDESKS = d; updateStopdesks(); }).catch(() => {});
 
 function getDeliveryFee() {
+  if (!$("wilaya").value) return 0;
   const sel = $("stopdesk");
-  if (!sel || !sel.value) return 0;
+  if (!sel || !sel.value) return CONFIG.homeDeliveryFee;
   const sd = STOPDESKS.find(s => String(s.id) === sel.value);
-  return sd ? Number(sd.price) || 0 : 0;
+  return sd ? Number(sd.price) || 0 : CONFIG.homeDeliveryFee;
 }
 
 function updateStopdesks() {
   const w = $("wilaya").value;
   const list = STOPDESKS.filter(s => s.wilaya === w);
   const wrap = $("stopdeskWrap"), sel = $("stopdesk");
-  sel.innerHTML = '<option value="">توصيل للمنزل (حسب الولاية)</option>';
+  sel.innerHTML = `<option value="">توصيل للمنزل (${fmt(CONFIG.homeDeliveryFee)})</option>`;
   if (list.length) {
     list.forEach(s => {
       const optEl = document.createElement("option");

@@ -145,7 +145,7 @@ const CONFIG = {
   images: ["image-1.jpg", "image-2.jpg", "image-3.jpg", "image-4.jpg"],             // أضف صور أخرى هنا بعد رفعها في نفس المجلد
   options: [                              // الخيارات والأسعار بالدينار
     { label: "قطعة واحدة", price: 2900 },
-    { label: "قطعتان",     price: 5700 }
+    { label: "قطعتان",     price: 5400 }
   ],
   features: [
     ["ضمان شهر", "عندك شهر تاع ضمان."],
@@ -249,7 +249,7 @@ $("stopdesk").addEventListener("change", render);
 
 function getSubtotal(o, q) {
   if (o.price === 2900) {
-    return Math.max(1000 * q, 2900 * q - (q - 1) * 100);
+    return Math.max(1000 * q, 2900 * q - (q - 1) * 400);
   }
   return o.price * q;
 }

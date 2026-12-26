@@ -17,6 +17,7 @@
   .wrap{max-width:560px;margin:auto;padding:20px 18px}
   .gallery{display:flex;flex-direction:column;gap:12px}
   .gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line);display:block}
+  .gallery img:first-child{aspect-ratio:auto}
   .feat div:first-child{grid-column:1/-1;background:#fff3cd;border:2px solid var(--wood);color:#2a2418}
   h1{font-size:2rem;font-weight:800;line-height:1.25;margin:20px 0 6px}
   .price{font-size:1.7rem;font-weight:800;color:var(--olive);padding-bottom:16px;border-bottom:1px solid var(--line)}
@@ -145,7 +146,7 @@ const CONFIG = {
   images: ["image-1.jpg", "image-2.jpg", "image-3.jpg"],             // أضف صور أخرى هنا بعد رفعها في نفس المجلد
   options: [                              // الخيارات والأسعار بالدينار
     { label: "قطعة واحدة", price: 2900 },
-    { label: "قطعتان",     price: 5400 }
+    { label: "قطعتان",     price: 5000 }
   ],
   features: [
     ["ضمان شهر", "عندك شهر تاع ضمان."],
@@ -251,7 +252,7 @@ $("stopdesk").addEventListener("change", render);
 
 function getSubtotal(o, q) {
   if (o.price === 2900) {
-    return Math.max(1000 * q, 2900 * q - (q - 1) * 400);
+    return q === 1 ? 2900 : 2500 * q;
   }
   return o.price * q;
 }

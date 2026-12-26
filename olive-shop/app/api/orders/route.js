@@ -1,3 +1,4 @@
+import { Resend } from "resend";
 import { sql, ensureTable } from "../../../lib/db";
 import { rateLimit } from "../../../lib/rateLimit";
 
@@ -32,5 +33,28 @@ export async function POST(req) {
   await ensureTable();
   await sql`INSERT INTO orders (name, phone, wilaya, commune, option, qty, total)
             VALUES (${name}, ${phone}, ${wilaya}, ${commune}, ${option}, ${qty}, ${total})`;
+
+  if (process.env.RESEND_API_KEY && process.env.ADMIN_EMAIL) {
+    try {
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      await resend.emails.send({
+        from: process.env.RESEND_FROM || "onboarding@resend.dev",
+        to: process.env.ADMIN_EMAIL,
+        subject: `New Order: ${name} (${total.toLocaleString("en-US")} DA)`,
+        text: [
+          `Name: ${name}`,
+          `Phone: ${phone}`,
+          `Wilaya: ${wilaya}`,
+          `Commune: ${commune}`,
+          `Option: ${option}`,
+          `Qty: ${qty}`,
+          `Total: ${total.toLocaleString("en-US")} DA`,
+        ].join("\n"),
+      });
+    } catch (err) {
+      console.error("Resend error:", err);
+    }
+  }
+
   return Response.json({ ok: true }, { status: 201 });
 }

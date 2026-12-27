@@ -238,7 +238,7 @@ function updateStopdesks() {
     list.forEach(s => {
       const optEl = document.createElement("option");
       optEl.value = s.id;
-      optEl.textContent = `${s.office_name} — ${s.address} (${fmt(s.price)})`;
+      optEl.textContent = `${s.office_name} (${fmt(s.price)})`;
       sel.append(optEl);
     });
     wrap.style.display = "block";

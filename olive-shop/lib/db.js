@@ -63,8 +63,10 @@ export async function ensurePricingTable() {
   await sql`CREATE TABLE IF NOT EXISTS pricing_settings (
     id INT PRIMARY KEY DEFAULT 1,
     unit_price INT NOT NULL DEFAULT 2900,
-    multi_unit_price INT NOT NULL DEFAULT 2500
+    multi_unit_price INT NOT NULL DEFAULT 2500,
+    images TEXT NOT NULL DEFAULT '["image-1.jpg","image-2.jpg","image-3.jpg"]'
   )`;
+  await sql`ALTER TABLE pricing_settings ADD COLUMN IF NOT EXISTS images TEXT NOT NULL DEFAULT '["image-1.jpg","image-2.jpg","image-3.jpg"]'`;
 
   const existing = await sql`SELECT id FROM pricing_settings WHERE id = 1`;
   if (existing.length === 0) {

@@ -173,12 +173,16 @@ document.title = CONFIG.title;
 
 /* gallery */
 const gallery = $("gallery");
-CONFIG.images.forEach((src, i) => {
-  const img = document.createElement("img");
-  img.src = src;
-  img.alt = `${CONFIG.title} ${i + 1}`;
-  gallery.append(img);
-});
+function renderGallery(imgs) {
+  gallery.innerHTML = "";
+  imgs.forEach((src, i) => {
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = `${CONFIG.title} ${i + 1}`;
+    gallery.append(img);
+  });
+}
+renderGallery(CONFIG.images);
 
 /* options */
 CONFIG.options.forEach((o, i) => {
@@ -227,6 +231,7 @@ fetch("/api/pricing").then(r => r.ok ? r.json() : null).then(d => {
   const rows = $("offerRows").children;
   if (rows[0]) rows[0].children[1].textContent = fmt(CONFIG.options[0].price);
   if (rows[1]) rows[1].children[1].textContent = fmt(CONFIG.options[1].price);
+  if (Array.isArray(d.images) && d.images.length) renderGallery(d.images);
   render();
 }).catch(() => {});
 

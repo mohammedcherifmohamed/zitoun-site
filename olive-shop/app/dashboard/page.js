@@ -43,12 +43,19 @@ async function updatePricing(formData) {
   if (!(await isAuthorized())) return;
   const unitPrice = Number(formData.get("unit_price"));
   const multiUnitPrice = Number(formData.get("multi_unit_price"));
+  const imagesRaw = String(formData.get("images") ?? "");
+  const images = imagesRaw.split(",").map((s) => s.trim()).filter(Boolean);
   if (
     !Number.isInteger(unitPrice) || unitPrice < 100 || unitPrice > 1000000 ||
-    !Number.isInteger(multiUnitPrice) || multiUnitPrice < 100 || multiUnitPrice > 1000000
+    !Number.isInteger(multiUnitPrice) || multiUnitPrice < 100 || multiUnitPrice > 1000000 ||
+    images.length === 0
   ) return;
   await ensurePricingTable();
-  await sql`UPDATE pricing_settings SET unit_price = ${unitPrice}, multi_unit_price = ${multiUnitPrice} WHERE id = 1`;
+  await sql`UPDATE pricing_settings
+            SET unit_price = ${unitPrice},
+                multi_unit_price = ${multiUnitPrice},
+                images = ${JSON.stringify(images)}
+            WHERE id = 1`;
   revalidatePath("/dashboard");
 }
 
@@ -73,8 +80,13 @@ export default async function Dashboard() {
   await ensureTable();
   await ensurePricingTable();
   const orders = await sql`SELECT * FROM orders ORDER BY created_at DESC LIMIT 200`;
-  const pricingRows = await sql`SELECT unit_price, multi_unit_price FROM pricing_settings WHERE id = 1`;
-  const pricing = pricingRows[0] || { unit_price: 2900, multi_unit_price: 2500 };
+  const pricingRows = await sql`SELECT unit_price, multi_unit_price, images FROM pricing_settings WHERE id = 1`;
+  const pricing = pricingRows[0] || { unit_price: 2900, multi_unit_price: 2500, images: '["image-1.jpg","image-2.jpg","image-3.jpg"]' };
+  let imagesList = ["image-1.jpg", "image-2.jpg", "image-3.jpg"];
+  try {
+    const parsed = JSON.parse(pricing.images);
+    if (Array.isArray(parsed) && parsed.length) imagesList = parsed;
+  } catch {}
   const active = orders.filter((o) => o.status !== "canceled");
 
   return (
@@ -103,6 +115,10 @@ export default async function Dashboard() {
           <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <span>2+ units price each (DZD):</span>
             <input type="number" name="multi_unit_price" defaultValue={pricing.multi_unit_price} min="100" max="1000000" required style={{ width: "100px", padding: "4px 8px" }} />
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: "6px", flex: "1 1 280px" }}>
+            <span>Images (comma-separated):</span>
+            <input type="text" name="images" defaultValue={imagesList.join(", ")} required style={{ flex: 1, minWidth: "220px", padding: "4px 8px" }} />
           </label>
           <button type="submit" style={{ cursor: "pointer" }}>Save Pricing</button>
         </form>

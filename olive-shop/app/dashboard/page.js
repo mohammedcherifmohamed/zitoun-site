@@ -43,18 +43,27 @@ async function updatePricing(formData) {
   if (!(await isAuthorized())) return;
   const unitPrice = Number(formData.get("unit_price"));
   const multiUnitPrice = Number(formData.get("multi_unit_price"));
-  const imagesRaw = String(formData.get("images") ?? "");
-  const images = imagesRaw.split(",").map((s) => s.trim()).filter(Boolean);
   if (
     !Number.isInteger(unitPrice) || unitPrice < 100 || unitPrice > 1000000 ||
-    !Number.isInteger(multiUnitPrice) || multiUnitPrice < 100 || multiUnitPrice > 1000000 ||
-    images.length === 0
+    !Number.isInteger(multiUnitPrice) || multiUnitPrice < 100 || multiUnitPrice > 1000000
   ) return;
   await ensurePricingTable();
   await sql`UPDATE pricing_settings
             SET unit_price = ${unitPrice},
-                multi_unit_price = ${multiUnitPrice},
-                images = ${JSON.stringify(images)}
+                multi_unit_price = ${multiUnitPrice}
+            WHERE id = 1`;
+  revalidatePath("/dashboard");
+}
+
+async function updateImages(formData) {
+  "use server";
+  if (!(await isAuthorized())) return;
+  const imagesRaw = String(formData.get("images") ?? "");
+  const images = imagesRaw.split(",").map((s) => s.trim()).filter(Boolean);
+  if (images.length === 0) return;
+  await ensurePricingTable();
+  await sql`UPDATE pricing_settings
+            SET images = ${JSON.stringify(images)}
             WHERE id = 1`;
   revalidatePath("/dashboard");
 }
@@ -106,7 +115,7 @@ export default async function Dashboard() {
         <div><b>{orders.filter((o) => o.status === "new").length}</b>New</div>
         <div><b>{active.reduce((s, o) => s + o.total, 0).toLocaleString("en-US")} DZD</b>Value (excl. canceled)</div>
       </div>
-      <div className="stats" style={{ alignItems: "center" }}>
+      <div className="stats" style={{ alignItems: "center", gap: "20px" }}>
         <form action={updatePricing} style={{ flexWrap: "wrap", alignItems: "center", gap: "10px" }}>
           <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <span>1 unit price (DZD):</span>
@@ -116,11 +125,14 @@ export default async function Dashboard() {
             <span>2+ units price each (DZD):</span>
             <input type="number" name="multi_unit_price" defaultValue={pricing.multi_unit_price} min="100" max="1000000" required style={{ width: "100px", padding: "4px 8px" }} />
           </label>
-          <label style={{ display: "flex", alignItems: "center", gap: "6px", flex: "1 1 280px" }}>
+          <button type="submit" style={{ cursor: "pointer" }}>Save Pricing</button>
+        </form>
+        <form action={updateImages} style={{ flexWrap: "wrap", alignItems: "center", gap: "10px", flex: "1 1 320px" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "6px", flex: 1 }}>
             <span>Images (comma-separated):</span>
             <input type="text" name="images" defaultValue={imagesList.join(", ")} required style={{ flex: 1, minWidth: "220px", padding: "4px 8px" }} />
           </label>
-          <button type="submit" style={{ cursor: "pointer" }}>Save Pricing</button>
+          <button type="submit" style={{ cursor: "pointer" }}>Save Images</button>
         </form>
       </div>
       <div className="wrap">

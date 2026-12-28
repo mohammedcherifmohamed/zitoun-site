@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql, ensureTable, ensurePricingTable } from "../../lib/db";
 import { checkAuth, verifySessionToken, COOKIE_NAME } from "../../lib/auth";
+import ImageUploader from "./ImageUploader";
 
 export const dynamic = "force-dynamic";
 const STATUSES = ["new", "confirmed", "shipped", "delivered", "canceled"];
@@ -59,7 +60,13 @@ async function updateImages(formData) {
   "use server";
   if (!(await isAuthorized())) return;
   const imagesRaw = String(formData.get("images") ?? "");
-  const images = imagesRaw.split(",").map((s) => s.trim()).filter(Boolean);
+  let images = [];
+  try {
+    const parsed = JSON.parse(imagesRaw);
+    if (Array.isArray(parsed)) images = parsed.map((s) => String(s).trim()).filter(Boolean);
+  } catch {
+    images = imagesRaw.split(",").map((s) => s.trim()).filter(Boolean);
+  }
   if (images.length === 0) return;
   await ensurePricingTable();
   await sql`UPDATE pricing_settings
@@ -127,13 +134,9 @@ export default async function Dashboard() {
           </label>
           <button type="submit" style={{ cursor: "pointer" }}>Save Pricing</button>
         </form>
-        <form action={updateImages} style={{ flexWrap: "wrap", alignItems: "center", gap: "10px", flex: "1 1 320px" }}>
-          <label style={{ display: "flex", alignItems: "center", gap: "6px", flex: 1 }}>
-            <span>Images (comma-separated):</span>
-            <input type="text" name="images" defaultValue={imagesList.join(", ")} required style={{ flex: 1, minWidth: "220px", padding: "4px 8px" }} />
-          </label>
-          <button type="submit" style={{ cursor: "pointer" }}>Save Images</button>
-        </form>
+        <div style={{ flex: "1 1 320px" }}>
+          <ImageUploader initialImages={imagesList} action={updateImages} />
+        </div>
       </div>
       <div className="wrap">
         <table>

@@ -218,6 +218,18 @@ if (CONFIG.reviews.length) {
   });
 }
 
+let PRICING = { unit_price: 2900, multi_unit_price: 2500 };
+fetch("/api/pricing").then(r => r.ok ? r.json() : null).then(d => {
+  if (!d) return;
+  PRICING = { unit_price: Number(d.unit_price) || 2900, multi_unit_price: Number(d.multi_unit_price) || 2500 };
+  CONFIG.options[0].price = PRICING.unit_price;
+  CONFIG.options[1].price = PRICING.multi_unit_price * 2;
+  const rows = $("offerRows").children;
+  if (rows[0]) rows[0].children[1].textContent = fmt(CONFIG.options[0].price);
+  if (rows[1]) rows[1].children[1].textContent = fmt(CONFIG.options[1].price);
+  render();
+}).catch(() => {});
+
 let STOPDESKS = [];
 fetch("/api/stopdesks").then(r => r.ok ? r.json() : []).then(d => { STOPDESKS = d; updateStopdesks(); }).catch(() => {});
 
@@ -251,8 +263,8 @@ $("wilaya").addEventListener("change", updateStopdesks);
 $("stopdesk").addEventListener("change", render);
 
 function getSubtotal(o, q) {
-  if (o.price === 2900) {
-    return q === 1 ? 2900 : 2500 * q;
+  if (o === CONFIG.options[0]) {
+    return q === 1 ? PRICING.unit_price : PRICING.multi_unit_price * q;
   }
   return o.price * q;
 }

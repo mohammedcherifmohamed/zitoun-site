@@ -1,7 +1,7 @@
 import { headers, cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { sql, ensureTable } from "../../lib/db";
+import { sql, ensureTable, ensurePricingTable } from "../../lib/db";
 import { checkAuth, verifySessionToken, COOKIE_NAME } from "../../lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +38,20 @@ async function deleteOrder(formData) {
   revalidatePath("/dashboard");
 }
 
+async function updatePricing(formData) {
+  "use server";
+  if (!(await isAuthorized())) return;
+  const unitPrice = Number(formData.get("unit_price"));
+  const multiUnitPrice = Number(formData.get("multi_unit_price"));
+  if (
+    !Number.isInteger(unitPrice) || unitPrice < 100 || unitPrice > 1000000 ||
+    !Number.isInteger(multiUnitPrice) || multiUnitPrice < 100 || multiUnitPrice > 1000000
+  ) return;
+  await ensurePricingTable();
+  await sql`UPDATE pricing_settings SET unit_price = ${unitPrice}, multi_unit_price = ${multiUnitPrice} WHERE id = 1`;
+  revalidatePath("/dashboard");
+}
+
 const css = `
 body{font-family:system-ui,sans-serif;background:#f4f5f0;color:#222;margin:0;padding:24px}
 h1{margin:0 0 16px}
@@ -57,7 +71,10 @@ a{color:#2d5da8}
 export default async function Dashboard() {
   if (!(await isAuthorized())) redirect("/login");
   await ensureTable();
+  await ensurePricingTable();
   const orders = await sql`SELECT * FROM orders ORDER BY created_at DESC LIMIT 200`;
+  const pricingRows = await sql`SELECT unit_price, multi_unit_price FROM pricing_settings WHERE id = 1`;
+  const pricing = pricingRows[0] || { unit_price: 2900, multi_unit_price: 2500 };
   const active = orders.filter((o) => o.status !== "canceled");
 
   return (
@@ -76,6 +93,19 @@ export default async function Dashboard() {
         <div><b>{orders.length}</b>Total orders</div>
         <div><b>{orders.filter((o) => o.status === "new").length}</b>New</div>
         <div><b>{active.reduce((s, o) => s + o.total, 0).toLocaleString("en-US")} DZD</b>Value (excl. canceled)</div>
+      </div>
+      <div className="stats" style={{ alignItems: "center" }}>
+        <form action={updatePricing} style={{ flexWrap: "wrap", alignItems: "center", gap: "10px" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <span>1 unit price (DZD):</span>
+            <input type="number" name="unit_price" defaultValue={pricing.unit_price} min="100" max="1000000" required style={{ width: "100px", padding: "4px 8px" }} />
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <span>2+ units price each (DZD):</span>
+            <input type="number" name="multi_unit_price" defaultValue={pricing.multi_unit_price} min="100" max="1000000" required style={{ width: "100px", padding: "4px 8px" }} />
+          </label>
+          <button type="submit" style={{ cursor: "pointer" }}>Save Pricing</button>
+        </form>
       </div>
       <div className="wrap">
         <table>

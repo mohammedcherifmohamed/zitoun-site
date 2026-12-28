@@ -58,3 +58,16 @@ export async function ensureStopdesksTable() {
     }
   }
 }
+
+export async function ensurePricingTable() {
+  await sql`CREATE TABLE IF NOT EXISTS pricing_settings (
+    id INT PRIMARY KEY DEFAULT 1,
+    unit_price INT NOT NULL DEFAULT 2900,
+    multi_unit_price INT NOT NULL DEFAULT 2500
+  )`;
+
+  const existing = await sql`SELECT id FROM pricing_settings WHERE id = 1`;
+  if (existing.length === 0) {
+    await sql`INSERT INTO pricing_settings (id, unit_price, multi_unit_price) VALUES (1, 2900, 2500)`;
+  }
+}

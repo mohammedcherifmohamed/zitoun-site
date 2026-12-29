@@ -173,13 +173,23 @@ document.title = CONFIG.title;
 
 /* gallery */
 const gallery = $("gallery");
+const isVideo = src => typeof src === "string" && (src.startsWith("data:video/") || /\.(mp4|webm|mov)(\?|$)/i.test(src));
 function renderGallery(imgs) {
   gallery.innerHTML = "";
   imgs.forEach((src, i) => {
-    const img = document.createElement("img");
-    img.src = src;
-    img.alt = `${CONFIG.title} ${i + 1}`;
-    gallery.append(img);
+    if (isVideo(src)) {
+      const vid = document.createElement("video");
+      vid.src = src;
+      vid.controls = true;
+      vid.playsInline = true;
+      vid.style.cssText = "width:100%;border-radius:10px;background:var(--line);display:block";
+      gallery.append(vid);
+    } else {
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = `${CONFIG.title} ${i + 1}`;
+      gallery.append(img);
+    }
   });
 }
 renderGallery(CONFIG.images);
